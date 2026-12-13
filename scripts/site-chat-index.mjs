@@ -83,19 +83,27 @@ export default function siteChatIndex() {
         const files = await readdir(root, { recursive: true, withFileTypes: true });
         const pages = files.filter((file) => file.isFile() && file.name === 'index.html')
           .map((file) => join(file.parentPath, file.name)).sort();
-        const urls = pages.map(file => {
-          const path = relative(root, file).split(sep).slice(0, -1).join('/');
-          return '<url><loc>https://one-event.gr/' + (path ? path + '/' : '') + '</loc></url>';
-        });
+        const published = await Promise.all(pages.map(async file => {
+          const route = relative(root, file).split(sep).slice(0, -1).join('/');
+          const path = route ? `/${route}/` : '/';
+          const html = await readFile(file, 'utf8');
+          const title = html.match(/<title>(.*?)<\/title>/)[1].replace(/ \| One Event$/, '');
+          return { url: 'https://one-event.gr' + path, title, entries: passages(html, path) };
+        }));
         await writeFile(join(root, 'sitemap.xml'), [
           '<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          ...urls, '</urlset>',
+          ...published.map(({ url }) => `<url><loc>${url}</loc></url>`), '</urlset>',
         ].join('\n'));
-        const entries = (await Promise.all(pages.map(async (file) => {
-          const route = relative(root, file).split(sep).slice(0, -1).join('/');
-          return passages(await readFile(file, 'utf8'), route ? `/${route}/` : '/');
-        }))).flat();
+        const descriptions = [
+          '# One Event Ελλάδα και Κύπρος', '',
+          'Διοργάνωση εταιρικών εκδηλώσεων, συνεδρίων και ταξιδιών επιβράβευσης στην Ελλάδα και την Κύπρο.', '',
+          ...published.map(({ title, url }) => `- [${title}](${url})`), '',
+        ].join('\n');
+        await mkdir(join(root, '.well-known'), { recursive: true });
+        await writeFile(join(root, 'llms.txt'), descriptions);
+        await writeFile(join(root, '.well-known', 'llms.txt'), descriptions);
+        const entries = published.flatMap(page => page.entries);
         await mkdir(new URL('.', indexFile), { recursive: true });
         await writeFile(indexFile, JSON.stringify(entries));
         logger.info(`Indexed ${entries.length} passages from ${pages.length} published pages`);
