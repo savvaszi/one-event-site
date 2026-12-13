@@ -83,6 +83,15 @@ export default function siteChatIndex() {
         const files = await readdir(root, { recursive: true, withFileTypes: true });
         const pages = files.filter((file) => file.isFile() && file.name === 'index.html')
           .map((file) => join(file.parentPath, file.name)).sort();
+        const urls = pages.map(file => {
+          const path = relative(root, file).split(sep).slice(0, -1).join('/');
+          return '<url><loc>https://one-event.gr/' + (path ? path + '/' : '') + '</loc></url>';
+        });
+        await writeFile(join(root, 'sitemap.xml'), [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          ...urls, '</urlset>',
+        ].join('\n'));
         const entries = (await Promise.all(pages.map(async (file) => {
           const route = relative(root, file).split(sep).slice(0, -1).join('/');
           return passages(await readFile(file, 'utf8'), route ? `/${route}/` : '/');

@@ -1,17 +1,7 @@
-export const languages = [
-  { code: 'en', name: 'English' },
-  { code: 'el', name: 'Ελληνικά' },
-  { code: 'es', name: 'Español' },
-] as const;
+export type Locale = 'el' | 'en' | 'es';
 
-export type Locale = (typeof languages)[number]['code'];
-
-export function localizePath(path: string, locale: Locale) {
-  return locale === 'en' ? path : `/${locale}${path}`;
-}
-
-export function englishPath(path: string) {
-  return path.replace(/^\/(el|es)(?=\/|$)/, '') || '/';
+export function localizePath(path: string, _locale: Locale) {
+  return path;
 }
 
 export const headerCopy = {

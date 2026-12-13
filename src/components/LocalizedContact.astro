@@ -5,6 +5,7 @@ import InquiryAssistant from './InquiryAssistant.astro';
 const { copy, names, destinations, locale } = Astro.props;
 const [primary, secondary] = contacts;
 const draft = {
+  language: locale,
   to: primary.email,
   cc: secondary.email,
   subject: copy.subject,
@@ -86,7 +87,7 @@ const draft = {
   const status = form?.querySelector<HTMLElement>('[data-brief-status]');
 
   if (form && config && fieldset && status) {
-    const { to, cc, subject, missing, success, labels } = JSON.parse(config);
+    const { language, to, cc, subject, missing, success, labels } = JSON.parse(config);
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -94,6 +95,7 @@ const draft = {
         field.value = field.value.trim();
       });
       if (!form.reportValidity()) return;
+      (window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_id: 'brief-form', method: 'mailto', language });
       const data = new FormData(form);
       const value = (key: string) => String(data.get(key) ?? '').trim() || missing;
       const subjectLine = [subject, value('destination'), value('name')].join(' — ');

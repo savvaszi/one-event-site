@@ -1,10 +1,10 @@
 ---
 import { nav } from '../data/site.js';
-import { englishPath, headerCopy, languages, localizePath, navLabel, type Locale } from '../data/i18n';
+import { headerCopy, localizePath, navLabel, type Locale } from '../data/i18n';
 
 const { locale }: { locale: Locale } = Astro.props;
 const copy = headerCopy[locale];
-const route = englishPath(Astro.url.pathname);
+const route = Astro.url.pathname;
 ---
 
 <header class="site-header" data-header>
@@ -25,13 +25,7 @@ const route = englishPath(Astro.url.pathname);
       ))}
     </nav>
     <div class="header-controls">
-      <nav class="language-switch" aria-label={copy.language}>
-        {languages.map(({ code, name }) => (
-          <a href={localizePath(route, code)} lang={code} hreflang={code} aria-label={name} aria-current={locale === code ? 'page' : undefined}>
-            {code.toUpperCase()}
-          </a>
-        ))}
-      </nav>
+      <div class="language-switch"><a href="https://one-event.net/" aria-label="Διεθνής ιστότοπος One Event">.NET ↗</a></div>
       <button class="menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu">
         <span class="menu-label">{copy.menu}</span>
         <span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
@@ -48,7 +42,7 @@ const route = englishPath(Astro.url.pathname);
         </a>
       ))}
     </nav>
-    <p class="mobile-foot">One Event Greece &amp; Cyprus · DMC Travel Ltd</p>
+    <p class="mobile-foot">One Event Ελλάδα &amp; Κύπρος · DMC Travel Ltd</p>
   </div>
 </header>
 

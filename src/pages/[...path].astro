@@ -1,18 +1,18 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import CyprusFaq from '../../components/CyprusFaq.astro';
-import DestinationPlayground from '../../components/DestinationPlayground.astro';
-import LocalizedContact from '../../components/LocalizedContact.astro';
-import LocalizedGuide from '../../components/LocalizedGuide.astro';
-import ProjectGallery from '../../components/ProjectGallery.astro';
-import Testimonials from '../../components/Testimonials.astro';
-import { localizePath } from '../../data/i18n';
-import { companyVatNumber, destinations, eventFigures, team } from '../../data/site.js';
-import { projects } from '../../data/projects.js';
-import { destinationCopy } from '../../data/localizedDestinations.js';
-import { getLocalizedGuide } from '../../data/localizedGuide.js';
-import { pageCopy } from '../../data/localizedPages.js';
-import { getLocalizedWork } from '../../data/localizedWork.js';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CyprusFaq from '../components/CyprusFaq.astro';
+import DestinationPlayground from '../components/DestinationPlayground.astro';
+import LocalizedContact from '../components/LocalizedContact.astro';
+import LocalizedGuide from '../components/LocalizedGuide.astro';
+import ProjectGallery from '../components/ProjectGallery.astro';
+import Testimonials from '../components/Testimonials.astro';
+import { localizePath } from '../data/i18n';
+import { offices, companyVatNumber, destinations, eventFigures, team } from '../data/site.js';
+import { projects } from '../data/projects.js';
+import { destinationCopy } from '../data/localizedDestinations.js';
+import { getLocalizedGuide } from '../data/localizedGuide.js';
+import { pageCopy } from '../data/localizedPages.js';
+import { getLocalizedWork } from '../data/localizedWork.js';
 
 export function getStaticPaths() {
   const pages = [
@@ -27,13 +27,11 @@ export function getStaticPaths() {
     ...destinations.map(({ slug }) => ({ path: `destinations/${slug}`, kind: 'destination' })),
     ...projects.map(({ slug }) => ({ path: `projects/${slug}`, kind: 'project' })),
   ];
-  return (['el', 'es'] as const).flatMap((locale) => pages.map(({ path, kind }) => ({
-    params: { locale, path },
-    props: { locale, kind },
-  })));
+  return pages.map(({ path, kind }) => ({ params: { path }, props: { kind } }));
 }
 
-const { locale, kind } = Astro.props;
+const locale = 'el';
+const { kind } = Astro.props;
 const copy = pageCopy[locale];
 const { common, home, agency, privacy, contact } = copy;
 const guide = getLocalizedGuide(locale);
@@ -49,14 +47,49 @@ const previous = localDestinations.at(destinationIndex - 1);
 const next = localDestinations[(destinationIndex + 1) % localDestinations.length];
 const project = localProjects.find((item) => item.slug === slug);
 const page = kind === 'guide' ? guide : copy[kind];
-const dmcLinks = locale === 'el' ? ['DMC Ελλάδα', 'DMC Κύπρος'] : ['DMC en Grecia', 'DMC en Chipre'];
+const dmcLinks = ['Οδηγός για την Ελλάδα', 'Εκδηλώσεις στην Κύπρο'];
 const isCyprus = kind === 'destination' && slug === 'cyprus';
-const title = isCyprus ? `${dmcLinks[1]} | ${locale === 'el' ? 'Εταιρικές εκδηλώσεις' : 'Eventos corporativos'}`
-  : kind === 'destination' ? `${destination.name} | ${copy.destinations.title}`
+const title = kind === 'destination' ? destination.seoTitle
   : kind === 'project' ? project?.title : kind === 'guide' ? guide.seoTitle : page.title;
-const description = kind === 'destination' ? `${destination.tagline} ${common.localTeam}`
+const description = kind === 'destination' ? destination.tagline
   : kind === 'project' ? project?.summary : page.description;
-const structuredData = kind === 'guide' ? {
+const homeUrl = new URL('/', Astro.site).href;
+const organizationId = `${homeUrl}#organization`;
+const officeEntities = offices.map((office) => {
+  const officeUrl = new URL(`/get-in-touch/#${office.id}`, Astro.site).href;
+
+  return {
+    '@type': 'TravelAgency',
+    '@id': officeUrl,
+    name: `One Event ${office.city}`,
+    url: officeUrl,
+    parentOrganization: { '@id': organizationId },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: office.streetAddress,
+      addressLocality: office.city,
+      postalCode: office.postalCode,
+      addressCountry: office.countryCode,
+    },
+  };
+});
+const businessSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': organizationId,
+      name: 'One Event Greece & Cyprus',
+      legalName: 'Customice DMC Travel Ltd',
+      url: homeUrl,
+      description: home.description,
+      areaServed: offices.map(({ country }) => ({ '@type': 'Country', name: country })),
+      subOrganization: officeEntities.map((office) => ({ '@id': office['@id'] })),
+    },
+    ...officeEntities,
+  ],
+};
+const structuredData = kind === 'home' ? businessSchema : kind === 'guide' ? {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   url: Astro.url.href,
@@ -440,7 +473,9 @@ const moreReferences = references.filter((item) => !featured.includes(item));
   }
 
   .home-hero h1 {
-    max-width: 15ch;
+    max-width: 19ch;
+    font-size: clamp(2.2rem, 6vw, 6.4rem);
+    text-wrap: balance;
   }
 
   .lede {

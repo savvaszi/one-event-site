@@ -47,13 +47,7 @@ const copy = {
       {copy.description}
       <textarea name="description" rows="3" maxlength="1600" required placeholder={copy.example}></textarea>
     </label>
-    <label>
-      {copy.language}
-      <select name="locale">
-        <option value="el" lang="el" selected={locale === 'el'}>Ελληνικά</option>
-        <option value="en" lang="en" selected={locale === 'en'}>English</option>
-      </select>
-    </label>
+    <input type="hidden" name="locale" value="el" />
     <p id="inquiry-privacy">{copy.privacy}</p>
     <button type="submit" class="btn">{copy.draft}</button>
     <div data-follow-up hidden>
@@ -84,7 +78,7 @@ const copy = {
 
   if (assistant && form && briefForm) {
     const description = form.querySelector<HTMLTextAreaElement>('[name="description"]')!;
-    const locale = form.querySelector<HTMLSelectElement>('[name="locale"]')!;
+    const locale = form.querySelector<HTMLInputElement>('[name="locale"]')!;
     const answer = form.querySelector<HTMLTextAreaElement>('[name="answer"]')!;
     const followUp = form.querySelector<HTMLElement>('[data-follow-up]')!;
     const question = form.querySelector<HTMLElement>('#inquiry-question')!;
@@ -155,7 +149,7 @@ const copy = {
         const input = briefForm.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
         if (value !== null && !input.value.trim()) input.value = String(value);
       }
-      const destination = briefForm.elements.namedItem('destination') as HTMLSelectElement;
+      const destination = briefForm.elements.namedItem('destination') as HTMLInputElement;
       if (draft.destination && destination.selectedIndex === 0) {
         const option = Array.from(destination.options).find(({ dataset }) => dataset.destination === draft?.destination);
         if (option) destination.value = option.value;

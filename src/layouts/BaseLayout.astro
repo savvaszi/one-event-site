@@ -6,7 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import SiteChat from '../components/SiteChat.astro';
-import { englishPath, headerCopy, languages, localizePath, type Locale } from '../data/i18n';
+import { headerCopy, localizePath, type Locale } from '../data/i18n';
 
 interface Props {
   title: string;
@@ -17,13 +17,13 @@ interface Props {
 
 const {
   title,
-  locale = 'en',
-  description = 'Plan corporate events, conferences and incentives across Greece and Cyprus with One Event’s local destination management team.',
+  locale = 'el',
+  description = 'Εταιρικές εκδηλώσεις και συνέδρια στην Ελλάδα και την Κύπρο.',
   structuredData,
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
-const route = englishPath(pathname.endsWith('/') ? pathname : `${pathname}/`);
+const route = pathname.endsWith('/') ? pathname : `${pathname}/`;
 const canonical = new URL(localizePath(route, locale), Astro.site).href;
 const ogImage = new URL('/img/destinations/santorini.jpg', Astro.site).href;
 
@@ -44,10 +44,7 @@ const htmlClass =
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:url" content={canonical} />
-    {languages.map(({ code }) => (
-      <link rel="alternate" hreflang={code} href={new URL(localizePath(route, code), Astro.site).href} />
-    ))}
-    <link rel="alternate" hreflang="x-default" href={new URL(route, Astro.site).href} />
+    <meta property="og:locale" content="el_GR" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="32x32" href="/One_event_logo_black.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/One_event_logo_black.png" />
