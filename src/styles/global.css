@@ -224,3 +224,9 @@ section {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Long Greek event names and city names must fit compact screens. */
+h1, h2, h3 { overflow-wrap: anywhere; text-wrap: balance; }
+@media (max-width: 480px) {
+  .display-lg { font-size: clamp(1.9rem,8vw,2.4rem); }
+}

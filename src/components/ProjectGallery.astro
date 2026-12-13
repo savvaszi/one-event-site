@@ -1,6 +1,7 @@
 ---
+import { photoCaption } from '../data/photoCaptions';
 interface Props {
-  project: { title: string; gallery: string[] };
+  project: { slug: string; title: string; gallery: string[] };
   labels?: {
     photographs: string;
     photo: string;
@@ -31,7 +32,7 @@ const caption = (index: number) => labels
     <div class="gallery-grid">
       {project.gallery.map((src, index) => (
         <a href={src} data-caption={caption(index)} aria-label={`${copy.openPhoto} ${index + 1}`}>
-          <img src={src} alt={labels ? caption(index) : `${project.title} photograph ${index + 1}`} loading="lazy" decoding="async" />
+          <img data-thumbnail src={src} alt={photoCaption(project.slug,index) ?? project.title} loading="lazy" decoding="async" />
         </a>
       ))}
     </div>
@@ -67,8 +68,8 @@ const caption = (index: number) => labels
       index = (nextIndex + links.length) % links.length;
       const link = links[index];
       image.src = link.href;
-      image.alt = link.dataset.caption ?? '';
-      caption.textContent = image.alt;
+      image.alt = link.querySelector('img')?.alt ?? '';
+      caption.textContent = link.dataset.caption ?? '';
     };
 
     links.forEach((link, photoIndex) => {

@@ -1,6 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { siteImages } from './site-images.mjs';
 import { parse } from 'parse5';
 
 const indexFile = new URL('../.astro/site-chat.json', import.meta.url);
@@ -83,10 +84,11 @@ export default function siteChatIndex() {
         const files = await readdir(root, { recursive: true, withFileTypes: true });
         const pages = files.filter((file) => file.isFile() && file.name === 'index.html')
           .map((file) => join(file.parentPath, file.name)).sort();
+        const enrich = siteImages(root);
         const published = await Promise.all(pages.map(async file => {
           const route = relative(root, file).split(sep).slice(0, -1).join('/');
           const path = route ? `/${route}/` : '/';
-          const html = await readFile(file, 'utf8');
+          const html = await enrich(file, await readFile(file, 'utf8'));
           const title = html.match(/<title>(.*?)<\/title>/)[1].replace(/ \| One Event$/, '');
           return { url: 'https://one-event.gr' + path, title, entries: passages(html, path) };
         }));

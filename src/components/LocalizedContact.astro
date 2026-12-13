@@ -72,8 +72,10 @@ const draft = {
     <div class="columns offices">
       {offices.map((office, i) => (
         <article class="office" id={office.id}>
-          <h3>{copy.officeCountries[i]}</h3>
-          <p>{copy.officeAddresses[i]}</p>
+          <h3>{office.cityEl} · {copy.officeCountries[i]}</h3>
+          <p>{office.addressEl}</p>
+          <p><a href={'tel:'+office.phone.replaceAll(' ','')}>{office.phone}</a></p>
+          <a class="text-link" href={office.mapUrl}>Δείτε τη διεύθυνση στον χάρτη ↗</a>
         </article>
       ))}
     </div>
@@ -95,7 +97,7 @@ const draft = {
         field.value = field.value.trim();
       });
       if (!form.reportValidity()) return;
-      (window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'generate_lead', { form_id: 'brief-form', method: 'mailto', language });
+      (window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'email_draft_open', { form_id: 'brief-form', method: 'mailto', language });
       const data = new FormData(form);
       const value = (key: string) => String(data.get(key) ?? '').trim() || missing;
       const subjectLine = [subject, value('destination'), value('name')].join(' — ');

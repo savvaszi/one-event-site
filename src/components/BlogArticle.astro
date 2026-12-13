@@ -1,4 +1,5 @@
 ---
+import Crumbs from './Crumbs.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { blogCopy, blogPosts, type BlogPost } from '../data/blog';
 import { localizePath, type Locale } from '../data/i18n';
@@ -16,6 +17,8 @@ const articleData = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: title,
+  datePublished: '2026-11-06',
+  author: { '@type':'Organization', name:'One Event Ελλάδα και Κύπρος', url: new URL('/the-agency/',Astro.site).href },
   description: summary,
   image: new URL(post.image, Astro.site).href,
   inLanguage: locale,
@@ -24,13 +27,14 @@ const articleData = {
 };
 ---
 
-<BaseLayout locale={locale} title={`${title} | One Event`} description={summary} structuredData={articleData}>
+<BaseLayout image={post.image} locale={locale} title={`${title} | One Event`} description={summary} structuredData={articleData}>
   <article aria-labelledby="article-title">
     <header class="article-header">
       <div class="wrap header-inner">
-        <a class="back-link" href={localizePath('/blog/', locale)}><span aria-hidden="true">←</span> {copy.back}</a>
+        <Crumbs parent="Άρθρα" href="/blog/" current={category}/>
         <p class="eyebrow">{category}</p>
         <h1 id="article-title" class="display-lg">{title}</h1>
+        <p><a href="/the-agency/">One Event Ελλάδα και Κύπρος</a> · <time datetime="2026-11-06">6 Νοεμβρίου 2026</time></p>
         <p class="summary">{summary}</p>
       </div>
     </header>

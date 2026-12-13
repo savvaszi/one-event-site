@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ServiceLinks from '../components/ServiceLinks.astro';
+import {projects} from '../data/projects';
+---
+<BaseLayout title="Υπηρεσίες διοργάνωσης εκδηλώσεων | One Event" description="Βρείτε την κατάλληλη υπηρεσία για την εταιρική σας εκδήλωση, το συνέδριο, την ομαδική δραστηριότητα ή το ταξίδι επιβράβευσης σε Ελλάδα και Κύπρο." image={projects[2].cover}>
+ <section class="wrap" style="padding-top:clamp(9rem,20vh,13rem)">
+   <p class="eyebrow">Ελλάδα και Κύπρος</p>
+   <h1 class="display-lg">Υπηρεσίες διοργάνωσης εκδηλώσεων</h1>
+ </section>
+ <ServiceLinks/>
+</BaseLayout>

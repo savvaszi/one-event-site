@@ -39,9 +39,9 @@ const year = new Date().getFullYear();
   <div class="footer-grid wrap">
     <div>
       <h2 class="foot-title">One Event</h2>
-      <p class="foot-line">One Event Greece &amp; Cyprus</p>
+      <p class="foot-line">One Event Ελλάδα &amp; Κύπρος</p>
       {offices.map((o) => (
-        <p class="foot-line"><strong>{copy[o.countryCode as "GR" | "CY"]}:</strong> {o.address}</p>
+        <p class="foot-line"><strong>{copy[o.countryCode as "GR" | "CY"]}:</strong> <a href={o.mapUrl}>{o.addressEl}</a></p>
       ))}
       <a class="foot-link" href="https://one-event.net/our-destinations/greece/">{copy.network}</a>
     </div>
@@ -66,7 +66,7 @@ const year = new Date().getFullYear();
 
   <div class="footer-base-band">
     <div class="footer-base wrap">
-      <p>© {year} One Event Greece &amp; Cyprus — {copy.rights}</p>
+      <p>© {year} One Event Ελλάδα &amp; Κύπρος — {copy.rights}</p>
       <a href={localizePath('/privacy-policy/', locale)}>{copy.privacy}</a>
     </div>
   </div>

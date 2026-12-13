@@ -12,6 +12,7 @@ export const headerCopy = {
 
 const navTranslations: Record<string, Record<'el' | 'es', string>> = {
   '/': { el: 'Αρχική', es: 'Inicio' },
+  '/services/': { el: 'Υπηρεσίες', es: 'Servicios' },
   '/the-agency/': { el: 'Η ομάδα μας', es: 'La agencia' },
   '/destinations/': { el: 'Προορισμοί', es: 'Destinos' },
   '/references/': { el: 'Εκδηλώσεις', es: 'Referencias' },

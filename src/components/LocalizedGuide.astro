@@ -1,4 +1,5 @@
 ---
+import Crumbs from './Crumbs.astro';
 import { destinationCopy } from '../data/localizedDestinations.js';
 
 const { guide, locale, common } = Astro.props;
@@ -7,7 +8,7 @@ const destinationName = (slug: keyof typeof destinationCopy) => destinationCopy[
 
 <section class="guide-hero">
   <div class="wrap">
-    <a class="text-link" href={`/destinations/`}>← {common.allDestinations}</a>
+    <Crumbs href="/destinations/" parent="Προορισμοί" current="Ελλάδα"/>
     <p class="eyebrow">{guide.eyebrow}</p>
     <h1 class="display-lg">{guide.title}</h1>
     <p>{guide.intro}</p>

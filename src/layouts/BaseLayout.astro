@@ -10,6 +10,7 @@ import { headerCopy, localizePath, type Locale } from '../data/i18n';
 
 interface Props {
   title: string;
+  image?: string;
   locale?: Locale;
   description?: string;
   structuredData?: Record<string, unknown>;
@@ -25,7 +26,7 @@ const {
 const pathname = Astro.url.pathname;
 const route = pathname.endsWith('/') ? pathname : `${pathname}/`;
 const canonical = new URL(localizePath(route, locale), Astro.site).href;
-const ogImage = new URL('/img/destinations/santorini.jpg', Astro.site).href;
+const ogImage = new URL(Astro.props.image ?? '/img/destinations/santorini.jpg', Astro.site).href;
 
 const htmlClass =
   typeof window === 'undefined' ? 'no-js' : '';
@@ -39,7 +40,9 @@ const htmlClass =
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
     <meta name="description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={structuredData?.['@type']==='BlogPosting' ? 'article' : 'website'} />
+    <meta property="og:site_name" content="One Event Ελλάδα και Κύπρος" />
+    <meta name="twitter:image" content={ogImage} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />

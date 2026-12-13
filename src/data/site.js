@@ -3,6 +3,7 @@ export const eventFigures = { total: 120, largest: 1500 };
 
 export const nav = [
   { label: 'Home', href: '/' },
+  { label: 'Services', href: '/services/' },
   { label: 'The Agency', href: '/the-agency/' },
   { label: 'Destinations', href: '/destinations/' },
   { label: 'References', href: '/references/' },
@@ -231,6 +232,7 @@ export const offices = [
   {
     country: 'Greece',
     countryCode: 'GR',
+    cityEl: 'Αθήνα', streetEl: 'Δεινοχάρους 20',
     streetAddress: '20 Dinocharous Street',
     postalCode: '11852',
     city: 'Athens',
@@ -238,12 +240,16 @@ export const offices = [
   {
     country: 'Cyprus',
     countryCode: 'CY',
+    cityEl: 'Λευκωσία', streetEl: 'Δελφών 10',
     streetAddress: '10 Delfon Street',
     postalCode: '1101',
     city: 'Nicosia',
   },
 ].map((office) => ({
   ...office,
+  addressEl: `${office.streetEl}, ${office.postalCode} ${office.cityEl}`,
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([office.streetEl,office.cityEl,office.country].join(', ')),
+  phone: contacts[0].phones.find(p=>p.startsWith(office.countryCode + ':')).split(': ')[1],
   id: `office-${office.countryCode.toLowerCase()}`,
   address: `${office.streetAddress}, ${office.postalCode}, ${office.city}`,
 }));

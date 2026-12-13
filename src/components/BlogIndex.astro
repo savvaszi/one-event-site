@@ -9,7 +9,7 @@ const { locale } = Astro.props;
 const copy = blogCopy[locale];
 ---
 
-<BaseLayout locale={locale} title={`${copy.heading} | ${copy.label} | One Event`} description={copy.introduction}>
+<BaseLayout image={blogPosts[0].image} locale={locale} title={`${copy.heading} | ${copy.label} | One Event`} description={copy.introduction}>
   <header class="blog-header">
     <div class="wrap">
       <p class="eyebrow">{copy.label}</p>
