@@ -83,6 +83,7 @@ const draft = {
 </section>
 
 <script>
+  import { trackBriefDraft } from '../data/googleAnalytics';
   const form = document.querySelector<HTMLFormElement>('[data-localized-brief]');
   const config = form?.dataset.localizedBrief;
   const fieldset = form?.querySelector('fieldset');
@@ -97,7 +98,7 @@ const draft = {
         field.value = field.value.trim();
       });
       if (!form.reportValidity()) return;
-      (window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'email_draft_open', { form_id: 'brief-form', method: 'mailto', language });
+      trackBriefDraft(language);
       const data = new FormData(form);
       const value = (key: string) => String(data.get(key) ?? '').trim() || missing;
       const subjectLine = [subject, value('destination'), value('name')].join(' — ');

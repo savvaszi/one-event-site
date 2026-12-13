@@ -54,9 +54,28 @@ export function setGoogleAnalyticsConsent(granted: boolean) {
       : referrer?.origin ?? '',
   });
 
+  // Never send hrefs, recipient details or the contents of the brief.
+  document.addEventListener('click', (event) => {
+    if (!analyticsAllowed || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
+    if (!link) return;
+    const name = link.protocol === 'tel:' ? 'phone_click'
+      : link.protocol === 'mailto:' ? 'email_click'
+      : link.origin === location.origin && link.pathname === '/get-in-touch/' && link.hash === '#brief'
+        ? 'proposal_click' : null;
+    if (name) gtag('event', name, { language: document.documentElement.lang });
+  }, true);
   initialized = true;
   const script = document.createElement('script');
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
   document.head.append(script);
+}
+
+export function trackBriefDraft(language: string) {
+  if (analyticsAllowed) {
+    (window as AnalyticsWindow).gtag?.('event', 'email_draft_open', {
+      form_id: 'brief-form', method: 'mailto', language,
+    });
+  }
 }
